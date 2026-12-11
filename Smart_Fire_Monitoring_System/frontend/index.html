@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fire Guard | Smart Fire Monitoring</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+
+<button id="menuBtn" class="menu-btn" aria-label="Open menu">Menu</button>
+
+<aside id="sidebar" class="glass">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs><path fill="url(#lg)" d="M16 2c1 5 7 8 7 15a7 7 0 0 1-14 0c0-3 1.5-4.5 3-6 0 3 1.5 4 2.5 4C14 11 14 6 16 2z"/></svg>
+    <div><b>Fire Guard</b><span>Pico W monitor</span></div>
+  </div>
+  <nav>
+    <a href="#dashboard">Dashboard</a>
+    <a href="#analytics">Analytics</a>
+    <a href="#alerts">Alerts <i id="alertBadge" class="count" hidden>0</i></a>
+    <a href="#config">Configuration</a>
+    <a href="#system">System</a>
+  </nav>
+  <div class="side-foot"><span id="sideDot" class="dot"></span><span id="sideText">Connecting…</span>
+    <p>Learning prototype. It does not guarantee fire safety and is not a certified alarm.</p></div>
+</aside>
+
+<main>
+  <div id="banner" class="banner" hidden></div>
+
+  <section class="page" id="dashboard">
+    <header class="page-head"><h1>Dashboard</h1><span id="lastUpdate" class="muted">Waiting for data…</span></header>
+    <div class="dash">
+      <div class="glass beacon-card">
+        <div class="beacon" id="beacon" data-state="unknown">
+          <i class="ring r1"></i><i class="ring r2"></i><i class="ring r3"></i>
+          <div class="core"><span id="beaconIcon">…</span></div>
+        </div>
+        <h2 id="beaconText">No data yet</h2>
+        <p id="beaconHint" class="muted">Save your credentials and power on the Pico W.</p>
+        <div class="legend">
+          <span><i class="sw s-normal"></i>Normal</span><span><i class="sw s-gas"></i>Gas leak</span>
+          <span><i class="sw s-heat"></i>Overheating</span><span><i class="sw s-fire"></i>High fire risk</span>
+        </div>
+      </div>
+
+      <div class="cards">
+        <article class="glass card"><h3>LM35 temperature</h3>
+          <div class="val"><b id="lm35">--</b><small>°C</small></div>
+          <div class="meter"><i id="lm35Bar"></i></div><span id="lm35Pill" class="pill">No data</span></article>
+        <article class="glass card"><h3>DHT22 temperature</h3>
+          <div class="val"><b id="dht">--</b><small>°C</small></div>
+          <div class="meter"><i id="dhtBar"></i></div><span id="dhtPill" class="pill">No data</span></article>
+        <article class="glass card"><h3>Humidity</h3>
+          <div class="val"><b id="hum">--</b><small>% RH</small></div>
+          <div class="meter"><i id="humBar"></i></div><span id="humPill" class="pill">No data</span></article>
+        <article class="glass card"><h3>MQ-2 gas and smoke</h3>
+          <div class="val"><b id="gas">--</b><small>ADC</small></div>
+          <div class="meter"><i id="gasBar"></i></div><span id="gasPill" class="pill">No data</span></article>
+        <article class="glass card"><h3>Flame detection</h3>
+          <div class="val"><b id="flame" class="word">--</b></div>
+          <span id="flamePill" class="pill">No data</span></article>
+        <article class="glass card"><h3>Outputs on the Pico W</h3>
+          <div class="outs"><div><small>Buzzer</small><b id="buzzer">--</b></div><div><small>LED</small><b id="led">--</b></div></div></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="analytics">
+    <header class="page-head"><h1>Analytics</h1>
+      <div class="seg" id="rangeSeg">
+        <button data-r="1h" class="on">1 hour</button><button data-r="6h">6 hours</button>
+        <button data-r="24h">24 hours</button><button data-r="7d">7 days</button>
+      </div></header>
+    <p id="histMsg" class="muted"></p>
+    <div class="charts">
+      <div class="glass chart-card"><h3>LM35 temperature (°C)</h3><div class="cv"><canvas id="hc-lm35"></canvas></div></div>
+      <div class="glass chart-card"><h3>DHT22 temperature (°C)</h3><div class="cv"><canvas id="hc-dht"></canvas></div></div>
+      <div class="glass chart-card"><h3>Humidity (% RH)</h3><div class="cv"><canvas id="hc-humidity"></canvas></div></div>
+      <div class="glass chart-card"><h3>MQ-2 gas value (ADC)</h3><div class="cv"><canvas id="hc-gas"></canvas></div></div>
+      <div class="glass chart-card"><h3>Flame detection history</h3><div class="cv"><canvas id="hc-flame"></canvas></div></div>
+      <div class="glass chart-card"><h3>System status history</h3><div class="cv"><canvas id="hc-status"></canvas></div></div>
+    </div>
+    <p class="muted small">Data comes from your ThingSpeak channel. The 7-day view shows the highest value in each 30 minutes so short alarms are not averaged away.</p>
+  </section>
+
+  <section class="page" id="alerts">
+    <header class="page-head"><h1>Alerts</h1><button id="clearAlerts" class="btn ghost-danger">Clear alert log</button></header>
+    <div class="glass table-card"><table>
+      <thead><tr><th>Alert</th><th>Sensor</th><th>Reading</th><th>Date and time</th><th>Status</th></tr></thead>
+      <tbody id="alertBody"><tr><td colspan="5" class="muted">No alerts yet.</td></tr></tbody></table></div>
+    <p class="muted small">Alerts are recorded while this website is running. Keep it running to log events.</p>
+  </section>
+
+  <section class="page" id="config">
+    <header class="page-head"><h1>Configuration</h1></header>
+    <div class="glass form-card">
+      <label>Blynk authentication token
+        <input id="blynkToken" type="password" autocomplete="off" spellcheck="false" placeholder="32 characters"></label>
+      <label>ThingSpeak Write API Key
+        <input id="tsKey" type="password" autocomplete="off" spellcheck="false" placeholder="16 characters"></label>
+      <div class="btns">
+        <button id="saveBtn" class="btn primary">Save configuration</button>
+        <button id="editBtn" class="btn">Edit configuration</button>
+      </div>
+      <div class="btns">
+        <button id="testBlynk" class="btn">Test Blynk connection</button>
+        <button id="testTs" class="btn">Test ThingSpeak connection</button>
+        <button id="dlBtn" class="btn accent">Download Pico W code</button>
+      </div>
+      <p id="cfgMsg" class="msg" aria-live="polite"></p>
+      <p class="muted small">Keys are stored encrypted on this computer and are never sent to your browser after saving. The ThingSpeak channel ID is reported by the Pico W automatically, so there is nothing else to enter here.</p>
+    </div>
+  </section>
+
+  <section class="page" id="system">
+    <header class="page-head"><h1>System</h1></header>
+    <div class="sys" id="sysGrid"></div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
